@@ -159,6 +159,7 @@ document.getElementById('nextMonth').onclick=()=>{viewDate.setMonth(viewDate.get
 document.getElementById('editDay').onclick=()=>{showPage('entry');document.getElementById('entryDate').value=selectedDate;renderEntry()};
 document.getElementById('backCal').onclick=()=>showPage('calendar');
 document.getElementById('entryDate').onchange=e=>{selectedDate=e.target.value||todayISO();renderEntry()};
+document.getElementById('drinkingCheck').onchange=e=>{const date=document.getElementById('entryDate').value;if(!date)return;if(!data.drinkingDays)data.drinkingDays={};if(e.target.checked)data.drinkingDays[date]=true;else delete data.drinkingDays[date];persist();selectedDate=date;viewDate=new Date(date+'T12:00:00');renderCalendar()};
 function renderEntry(){
  const date=document.getElementById('entryDate');if(!date.value)date.value=selectedDate;
  document.getElementById('entryDateLabel').textContent=date.value;
