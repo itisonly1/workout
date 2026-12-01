@@ -39,7 +39,7 @@ input[type=number]{appearance:textfield}input[type=number]::-webkit-inner-spin-b
 h2{font-size:17px;margin:4px 0 10px}h3{font-size:15px;margin:0 0 8px}
 .muted{color:var(--muted);font-size:13px}.tiny{font-size:11px;color:var(--muted)}
 .calendar-head{display:flex;align-items:center;justify-content:space-between;margin:12px 0}
-.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px};touch-action:pan-y
 .dow{text-align:center;color:var(--muted);font-size:11px;padding:5px 0}
 .day{min-height:52px;border:1px solid var(--line);background:var(--panel);border-radius:10px;color:var(--text);padding:5px 2px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px}.day-date{position:relative;display:flex;align-items:center;justify-content:center;width:100%;min-height:20px;line-height:1.2}.day-date-number{font:inherit}.day-drink{position:absolute;right:0;top:50%;transform:translateY(-50%);font-size:11px;line-height:1}
 .day.blank{visibility:hidden}.day.today{border:2px solid var(--accent)}.day.selected{background:#244738}.dots{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:16px}.dot-row{display:flex;align-items:center;justify-content:center;gap:3px;min-height:7px}.dot{width:7px;height:7px;border-radius:50%;background:var(--accent)}.dot.event{background:#ff5555}.dot.workout{background:#42a5f5}.dot.workout.small{width:5px;height:5px}.dot.workout.large{width:9px;height:9px}.dot.jujitsu{background:#9c27b0}
@@ -137,7 +137,7 @@ function applyTheme(theme){const value=theme==='light'?'light':'dark';document.d
 document.getElementById('themeSelect').value=document.documentElement.dataset.theme||'dark';
 document.getElementById('themeSelect').onchange=e=>applyTheme(e.target.value);
 function showPage(p){const current=document.querySelector('main>section:not(.hidden)')?.id;if(current==='page-settings'&&p!=='settings'){if(!applySettingsInputs())return;persist()}document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));document.getElementById('page-'+p).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));if(p==='history')renderHistory();if(p==='settings')renderSettings();if(p==='entry')renderEntry()}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{const p=b.dataset.page,current=document.querySelector('main>section:not(.hidden)')?.id;if(current===`page-${p}`){if(p==='calendar'){selectedDate=todayISO();viewDate=new Date();renderCalendar()}window.scrollTo({top:0,behavior:'smooth'});return}showPage(p)});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{const p=b.dataset.page,current=document.querySelector('main>section:not(.hidden)')?.id;if(current===`page-${p}`){if(p==='calendar'){selectedDate=todayISO();viewDate=new Date();renderCalendar()}window.scrollTo(0,0);return}showPage(p)});
 function renderCalendar(){
  const y=viewDate.getFullYear(),m=viewDate.getMonth();document.getElementById('monthLabel').textContent=`${y}年${m+1}月`;
  const c=document.getElementById('calendar');c.innerHTML=['日','月','火','水','木','金','土'].map(x=>`<div class="dow">${x}</div>`).join('');
@@ -154,8 +154,14 @@ function renderDaySummary(){
  const recordsHtml=rec.map(r=>{const e=exById(r.exerciseId);return `<div style="padding:7px 0;border-bottom:1px solid var(--line)"><b>${esc(e?.name||'削除済み種目')}</b><div class="muted">${r.sets.map(s=>`${esc(weightLabel(s.weight))}×${s.reps}回`).join(' / ')}</div></div>`}).join('');
  document.getElementById('daySummary').innerHTML=eventHtml+recordsHtml||'この日の記録はありません。';
 }
-document.getElementById('prevMonth').onclick=()=>{viewDate.setMonth(viewDate.getMonth()-1);renderCalendar()};
-document.getElementById('nextMonth').onclick=()=>{viewDate.setMonth(viewDate.getMonth()+1);renderCalendar()};
+function shiftCalendarMonth(delta){viewDate.setMonth(viewDate.getMonth()+delta);renderCalendar()}
+document.getElementById('prevMonth').onclick=()=>shiftCalendarMonth(-1);
+document.getElementById('nextMonth').onclick=()=>shiftCalendarMonth(1);
+const calendarGrid=document.getElementById('calendar');let calendarPointerStart=null,suppressCalendarClick=false;
+calendarGrid.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||!e.isPrimary)return;calendarPointerStart={id:e.pointerId,x:e.clientX,y:e.clientY}});
+calendarGrid.addEventListener('pointerup',e=>{if(!calendarPointerStart||e.pointerId!==calendarPointerStart.id)return;const dx=e.clientX-calendarPointerStart.x,dy=e.clientY-calendarPointerStart.y;calendarPointerStart=null;if(Math.abs(dx)>=50&&Math.abs(dx)>Math.abs(dy)*1.2){suppressCalendarClick=true;shiftCalendarMonth(dx<0?1:-1);setTimeout(()=>{suppressCalendarClick=false},0)}});
+calendarGrid.addEventListener('pointercancel',()=>{calendarPointerStart=null});
+calendarGrid.addEventListener('click',e=>{if(!suppressCalendarClick)return;e.preventDefault();e.stopImmediatePropagation();suppressCalendarClick=false},true);
 document.getElementById('editDay').onclick=()=>{showPage('entry');document.getElementById('entryDate').value=selectedDate;renderEntry()};
 document.getElementById('backCal').onclick=()=>showPage('calendar');
 document.getElementById('entryDate').onchange=e=>{selectedDate=e.target.value||todayISO();renderEntry()};
