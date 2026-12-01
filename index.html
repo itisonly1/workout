@@ -137,7 +137,7 @@ function applyTheme(theme){const value=theme==='light'?'light':'dark';document.d
 document.getElementById('themeSelect').value=document.documentElement.dataset.theme||'dark';
 document.getElementById('themeSelect').onchange=e=>applyTheme(e.target.value);
 function showPage(p){const current=document.querySelector('main>section:not(.hidden)')?.id;if(current==='page-settings'&&p!=='settings'){if(!applySettingsInputs())return;persist()}document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));document.getElementById('page-'+p).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));if(p==='history')renderHistory();if(p==='settings')renderSettings();if(p==='entry')renderEntry()}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{const p=b.dataset.page,current=document.querySelector('main>section:not(.hidden)')?.id;if(current===`page-${p}`){if(p==='calendar'){selectedDate=todayISO();viewDate=new Date();renderCalendar()}window.scrollTo({top:0,behavior:'smooth'});return}showPage(p)});
 function renderCalendar(){
  const y=viewDate.getFullYear(),m=viewDate.getMonth();document.getElementById('monthLabel').textContent=`${y}年${m+1}月`;
  const c=document.getElementById('calendar');c.innerHTML=['日','月','火','水','木','金','土'].map(x=>`<div class="dow">${x}</div>`).join('');
