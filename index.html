@@ -15,7 +15,7 @@
 :root[data-theme="light"] .day.today{border-color:var(--accent)}
 :root[data-theme="light"] button.danger{background:#f9dfe2;color:#8b1725}
 :root[data-theme="light"] .day.selected{background:#d9f0e5}
-:root[data-theme="light"] #editDay,:root[data-theme="light"] #addExercise,:root[data-theme="light"] #saveDay,:root[data-theme="light"] #createExercise,:root[data-theme="light"] #exportData{background:#dcefe5;color:#28543e;border:1px solid #c5e2d2}
+:root[data-theme="light"] #editDay,:root[data-theme="light"] #addExercise,:root[data-theme="light"] #saveDay,:root[data-theme="light"] #saveEvent,:root[data-theme="light"] #createExercise,:root[data-theme="light"] #exportData{background:#dcefe5;color:#28543e;border:1px solid #c5e2d2}
 :root[data-theme="light"] #page-entry .entry-divider{border-top:1px solid #555!important}
 :root[data-theme="light"] .calendar{gap:0}
 :root[data-theme="light"] .calendar .dow,:root[data-theme="light"] .calendar .day{border:0;border-radius:0;box-shadow:inset 0 0 0 .5px var(--line)}
@@ -32,6 +32,7 @@ button.danger{background:#512b35;color:#ffdfe2}
 button:disabled{opacity:.4}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px;margin:10px 0}
 .row{display:flex;gap:8px;align-items:center}.between{justify-content:space-between}.grow{flex:1;min-width:0}
+.entry-event-row{display:flex;align-items:center;gap:8px}.entry-event-row input{flex:1;min-width:0;width:0}.entry-event-row button{flex:0 0 70px;align-self:stretch;white-space:nowrap}
 .entry-date-row{display:flex;align-items:center;gap:8px}.entry-date-row input[type=date]{flex:1;min-width:0}.drink-toggle{display:flex;align-items:center;justify-content:center;gap:5px;min-width:58px;height:42px;margin:0;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer}.drink-toggle input{width:16px;height:16px;margin:0;accent-color:var(--accent)}.drink-toggle span{font-size:18px;line-height:1}
 label{display:block;color:var(--muted);font-size:12px;margin:10px 0 5px}
 input,select{width:100%;background:#0f1928;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;font-size:16px;min-width:0}
@@ -75,7 +76,7 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:20px}
 <section id="page-entry" class="hidden">
  <div class="row between"><h2>トレーニング記録</h2><span class="pill" id="entryDateLabel"></span></div>
  <label for="entryDate">記録日</label><div class="entry-date-row"><input type="date" id="entryDate"><label class="drink-toggle" for="drinkingCheck"><input type="checkbox" id="drinkingCheck" aria-label="飲酒した日"><span>🍺</span></label></div>
- <label for="eventInput">イベント（任意）</label><input type="text" id="eventInput" placeholder="例：大会、出張、胸・肩の日">
+ <label for="eventInput">イベント（任意）</label><div class="entry-event-row"><input type="text" id="eventInput" placeholder="例：大会、出張、胸・肩の日"><button type="button" id="saveEvent">保存</button></div>
  <hr class="entry-divider" style="border:0;border-top:1px solid #ffffff;margin:14px 0">
  <div id="entryList"></div>
  <div class="row" style="margin-top:12px"><select id="exerciseSelect" class="grow"><option value="">種目を選択</option></select><button id="addExercise">種目を追加</button></div>
@@ -201,7 +202,7 @@ function showSaveToast(){
  saveToastTimer=setTimeout(hideSaveToast,1400);
  toast.onclick=hideSaveToast;
 }
-document.getElementById('saveDay').onclick=()=>{const date=document.getElementById('entryDate').value;if(!date){alert('日付を指定してください');return}
+document.getElementById('saveEvent').onclick=document.getElementById('saveDay').onclick=()=>{const date=document.getElementById('entryDate').value;if(!date){alert('日付を指定してください');return}
  const normalized=draft.map(r=>({...r,sets:r.sets.filter(s=>Number(s.reps)>0).map(s=>({weight:isNumericWeight(s.weight)?Number(s.weight):String(s.weight),reps:Math.floor(Number(s.reps))}))})).filter(r=>r.sets.length);
  const event=String(document.getElementById('eventInput').value||'').trim();
  if(normalized.length){data.records[date]=normalized;data.lastSavedExerciseId=normalized[normalized.length-1].exerciseId;historySelectedExerciseId=data.lastSavedExerciseId}else delete data.records[date];
